@@ -136,6 +136,7 @@ class JobController extends AbstractController
             // Validate user input
             $validator = new Validator($postRequestData, [
                 'filter_jobstatus',
+                'filter_backup_health',
                 'filter_joblevel',
                 'filter_jobtype',
                 'filter_clientid',
@@ -151,6 +152,7 @@ class JobController extends AbstractController
                 ->rule('in', 'filter_jobtype', array_keys($jobTypesList))->message('Invalid job type')
                 ->rule('in', 'filter_joblevel', array_keys($levels_list))->message('Invalid job level')
                 ->rule('in', 'filter_jobstatus', array_keys($job_status))->message('Invalid job status')
+                ->rule('in', 'filter_backup_health', ['', 'zero_bytes'])->message('Invalid backup data filter')
                 ->rule(function ($field, $value, $params, $fields) use ($clientRepository) {
                     if ($clientRepository->findOneBy(['id' => $value]) !== null) {
                         return true;
@@ -214,6 +216,12 @@ class JobController extends AbstractController
                     ->andWhere('j.status = :status')
                     ->setParameter('status', 'A');
                 break;
+        }
+
+        // Backup data filter
+        $filterBackupHealth = $postRequestData['filter_backup_health'] ?? '';
+        if ($filterBackupHealth === 'zero_bytes') {
+            $jobRepository->applyZeroByteBackupFilter($jobsQueryBuilder);
         }
 
         // Job level filter
@@ -301,6 +309,7 @@ class JobController extends AbstractController
             'filter_clientid' => $filterClientId,
             'filter_joblevel' => $filterJobLevel,
             'filter_jobstatus' => $filter_jobstatus,
+            'filter_backup_health' => $filterBackupHealth,
             'filter_job_type' => $filterJobType,
             'filter_pool_id' => $filterPoolId,
             'filter_job_starttime' => $filterJobStartTime,

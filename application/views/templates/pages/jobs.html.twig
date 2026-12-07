@@ -28,6 +28,22 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="filter_backup_health">{{ 'Backup data'|trans }}</label>
+                        <select class="form-control input-sm {{ validation_errors.filter_backup_health ? 'is-invalid' : ' ' }}"
+                                name="filter_backup_health" id="filter_backup_health"
+                                aria-describedby="backup_health_help">
+                            <option value="" {% if filter_backup_health|default('') == '' %}selected{% endif %}>{{ 'Any'|trans }}</option>
+                            <option value="zero_bytes" {% if filter_backup_health|default('') == 'zero_bytes' %}selected{% endif %}>{{ 'Completed backups with zero bytes'|trans }}</option>
+                        </select>
+                        <small id="backup_health_help" class="form-text text-muted">
+                            {{ 'A zero-byte backup is not necessarily a failed backup.'|trans }}
+                        </small>
+                        <div class="invalid-feedback">
+                            {{ validation_errors.filter_backup_health|first }}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <label for="filter_joblevel">{{ 'Level'|trans }}</label>
                         <select class="form-control input-sm {{ validation_errors.filter_joblevel ? 'is-invalid' : ' ' }}" name="filter_joblevel" id="filter_joblevel">
                             <option value="">Any</option>

@@ -27,9 +27,25 @@ use DateTimeInterface;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
+use Doctrine\ORM\QueryBuilder;
 
 class JobRepository extends EntityRepository
 {
+    /**
+     * Restrict a jobs query (root alias j) to normally terminated backups
+     * with zero recorded bytes. This is an observation, not a failure status.
+     */
+    public function applyZeroByteBackupFilter(QueryBuilder $queryBuilder): void
+    {
+        $queryBuilder
+            ->andWhere('j.type = :backup_health_type')
+            ->andWhere('IDENTITY(j.status) = :backup_health_status')
+            ->andWhere('j.jobbytes = :backup_health_bytes')
+            ->setParameter('backup_health_type', 'B')
+            ->setParameter('backup_health_status', 'T')
+            ->setParameter('backup_health_bytes', 0);
+    }
+
     /**
      * @param int $jobId
      * @return Job|null
